@@ -62,7 +62,7 @@ export const authOptions: NextAuthOptions = {
                 }
               }
             ],
-            { new: true }
+            { returnDocument: 'after', updatePipeline: true }
           );
           if (!user) {
             return null;

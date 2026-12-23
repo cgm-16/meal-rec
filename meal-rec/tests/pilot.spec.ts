@@ -50,11 +50,14 @@ function assertCacheErrors(errors: BrowserError[], browserName: string, failures
     const url = new URL(value);
     const noResponse = `no-response: no-response :: [{"url":"${url.href}","error":{}}]`;
     const location = { url: url.href, line: 0, column: 0, lineNumber: 0, columnNumber: 0 };
+    // WebKit in Playwright 1.66 reports the worker's rejection and the failed fetch as console
+    // messages with no source URL (earlier builds surfaced them as page errors).
+    const unlocated = { url: '', line: 0, column: 0, lineNumber: 0, columnNumber: 0 };
     return browserName === 'chromium' ? [{
       offline: true, source: 'console', text: 'Failed to load resource: net::ERR_FAILED', location,
     }] : [
-      { offline: true, source: 'pageerror', text: noResponse, location: null },
-      { offline: true, source: 'pageerror', text: `/${url.host}${url.pathname}${url.search}.`, location: null },
+      { offline: true, source: 'console', text: `FetchEvent.respondWith received an error: ${noResponse}`, location: unlocated },
+      { offline: true, source: 'console', text: `Fetch API cannot load ${url.href}.`, location: unlocated },
       { offline: true, source: 'console', text: `Failed to load resource: FetchEvent.respondWith received an error: ${noResponse}`, location },
     ];
   });
